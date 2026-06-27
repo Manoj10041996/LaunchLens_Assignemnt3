@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+src/launchlens.egg-info/
+launchlens.db
+launchlens.db-shm
+launchlens.db-wal
