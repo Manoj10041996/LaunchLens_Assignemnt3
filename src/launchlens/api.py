@@ -57,21 +57,14 @@ def chat(req: ChatRequest):
 
     if not product_topic:
         extracted = extract_product_topic(req.message)
-        if not extracted:
-            return ChatResponse(
-                thread_id=thread_id,
-                analysis=(
-                    "Hi! Tell me about a product or business idea you're considering "
-                    "launching, and I'll research demand, competition, and pricing to "
-                    "give you a Go / No-Go / Niche verdict."
-                ),
-            )
-        product_topic = extracted
+        if extracted:
+            product_topic = extracted
+        # If no product detected, still send to graph — router will classify as chitchat
 
     result = graph.invoke(
         {
             "user_query": req.message,
-            "product_topic": product_topic,
+            "product_topic": product_topic or "",
             "messages": [HumanMessage(content=req.message)],
         },
         config=config,
