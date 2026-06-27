@@ -91,3 +91,24 @@ graph TD;
 - Tools return slimmed JSON (see `_slim_*` helpers in `tools/`), not raw scrapes, to keep token usage and LLM context bounded.
 
 **Known limitation:** `thread_id` is generated fresh per process start (`main.py:36`), so memory persists across *turns* within a session but not across *restarts* of the CLI itself. Resuming a previous session would require persisting and re-supplying the same `thread_id`.
+
+---
+
+## Bonus: FastAPI backend + web UI
+
+The CLI (`main.py`) is the required interface; this is an additional layer wrapping the *same* `graph` object with a REST API and a browser-based chat UI — no duplicated logic.
+
+- **API**: [`src/launchlens/api.py`](src/launchlens/api.py) — `POST /chat` (`{"message": "...", "thread_id": "optional"}` → verdict/analysis/reasoning), `GET /health`. Stateless server-side: each request reads the thread's existing `product_topic` via `graph.get_state()` rather than keeping any in-memory session map, so the checkpointer is the single source of truth.
+- **UI**: [`web/index.html`](web/index.html) — single-page responsive chat interface (no build step), served by the same FastAPI app at `/`. Color-coded Go/No-Go/Niche verdict badges.
+
+### Run it
+
+```bash
+# Option A: Docker
+docker compose up --build
+# → open http://localhost:8000
+
+# Option B: directly
+uv run uvicorn launchlens.api:app --host 0.0.0.0 --port 8000
+# → open http://localhost:8000
+```

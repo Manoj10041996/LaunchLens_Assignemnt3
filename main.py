@@ -10,25 +10,9 @@ from dotenv import load_dotenv
 load_dotenv()  # must be before ALL other imports
 
 import uuid
-from langchain_anthropic import ChatAnthropic
+from langchain_core.messages import HumanMessage
 from launchlens.graph import graph
-
-# ── Extract product topic from raw query ──────────────────────────────────────
-
-_llm = ChatAnthropic(model="claude-haiku-4-5-20251001")
-
-
-def extract_product_topic(user_query: str) -> str:
-    """Extract a short product name/category from the founder's question.
-    Returns "" if the query isn't actually about a product/business idea."""
-    result = _llm.invoke(
-        f"Is this query about a specific product or business idea to launch/evaluate? "
-        f"If NOT (e.g. a greeting, small talk, or unrelated question), reply with exactly: NONE\n"
-        f"If YES, reply with ONLY the core product name or category in 3-6 words, nothing else.\n\n"
-        f"Query: {user_query}"
-    )
-    topic = result.content.strip()
-    return "" if topic.upper() == "NONE" else topic
+from launchlens.topic import extract_product_topic
 
 
 # ── CLI loop ──────────────────────────────────────────────────────────────────
@@ -62,18 +46,16 @@ def main():
         # Extract product topic on first turn; reuse on followups
         if product_topic is None:
             extracted = extract_product_topic(user_input)
-            if not extracted:
-                print("Hi! Tell me about a product or business idea you're considering "
-                      "launching, and I'll research demand, competition, and pricing to "
-                      "give you a Go / No-Go / Niche verdict.\n")
-                continue
-            product_topic = extracted
-            print(f"[LaunchLens] Analyzing: {product_topic}\n")
+            if extracted:
+                product_topic = extracted
+                print(f"[LaunchLens] Analyzing: {product_topic}\n")
+            # If no product detected, still send to graph — router will classify as chitchat
 
-        # Build state input
+        # Build state input — add HumanMessage so messages accumulate for summarize_node
         state_input = {
             "user_query": user_input,
-            "product_topic": product_topic,
+            "product_topic": product_topic or "",
+            "messages": [HumanMessage(content=user_input)],
         }
 
         try:
@@ -83,9 +65,15 @@ def main():
             verdict = result.get("verdict", "")
             reasoning = result.get("verdict_reasoning", "")
             analysis = result.get("analysis", "")
+            summary = result.get("summary", "")
+
+            if summary:
+                print(f"\n[Summarized conversation — {len(result.get('messages', []))} messages so far]")
 
             print("\n" + "-" * 55)
-            if analysis:
+            if analysis and not verdict:
+                print(f"LaunchLens: {analysis}\n")
+            elif analysis:
                 print(f"Analysis: {analysis}\n")
             if verdict:
                 print(f"Verdict: {verdict}")
