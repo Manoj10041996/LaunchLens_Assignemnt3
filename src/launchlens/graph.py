@@ -72,6 +72,9 @@ def build_graph():
 
     # ── Checkpointer (SQLite, Postgres-ready via env) ─────────────────────────
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    # check_same_thread=False is safe here: SqliteSaver guards every access with
+    # its own threading.Lock, so concurrent API requests sharing this connection
+    # don't race.
     conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
     checkpointer = SqliteSaver(conn)
     compiled = builder.compile(checkpointer=checkpointer)

@@ -9,6 +9,9 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from dotenv import load_dotenv
 load_dotenv()  # must be before ALL other imports
 
+from launchlens.config import validate_env
+validate_env()
+
 import uuid
 from langchain_core.messages import HumanMessage
 from launchlens.graph import graph

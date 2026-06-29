@@ -93,8 +93,8 @@ graph TD
 ## How this scales
 
 - Each session gets its own `thread_id` ([`main.py:27`](main.py)), so the SQLite checkpointer keys conversations independently — concurrent users don't collide.
-- All secrets come from environment variables (`.env`, gitignored); nothing is hardcoded.
-- The checkpointer is swappable: `SqliteSaver` ([`graph.py:76`](src/launchlens/graph.py)) sits behind the same `checkpointer=` interface LangGraph uses for `PostgresSaver`, so moving to Postgres for multi-instance deployments is a constructor swap, not a redesign.
+- All secrets come from environment variables (`.env`, gitignored); nothing is hardcoded. [`config.py`](src/launchlens/config.py) validates required keys at startup and fails fast with a clear message instead of a cryptic error deep in a node.
+- The checkpointer is swappable: `SqliteSaver` ([`graph.py:76`](src/launchlens/graph.py)) sits behind the same `checkpointer=` interface LangGraph uses for `PostgresSaver`, so moving to Postgres for multi-instance deployments is a constructor swap, not a redesign. Its connection uses `check_same_thread=False` safely — `SqliteSaver` guards access with its own lock, so concurrent API requests don't race.
 - Tools return slimmed JSON (see the `_slim_*` helpers in `tools/`), not raw scrapes, keeping token usage and LLM context bounded.
 
 **Known limitation:** `thread_id` is generated fresh per process start, so memory persists across *turns* within a session but not across *restarts* of the CLI. Resuming a prior session would require persisting and re-supplying the same `thread_id`.

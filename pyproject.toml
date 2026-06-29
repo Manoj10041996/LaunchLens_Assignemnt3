@@ -1,7 +1,7 @@
 [project]
 name = "launchlens"
 version = "0.1.0"
-description = "Add your description here"
+description = "LangGraph market-intelligence agent that fuses SerpApi demand signals with Oxylabs supply signals into a Go/No-Go/Niche launch verdict"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

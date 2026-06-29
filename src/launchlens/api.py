@@ -4,6 +4,9 @@ import uuid
 from dotenv import load_dotenv
 load_dotenv()  # must be before importing launchlens.graph (nodes construct ChatAnthropic at import time)
 
+from launchlens.config import validate_env
+validate_env()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
