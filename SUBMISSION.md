@@ -41,10 +41,9 @@ LaunchLens is a CLI chat agent that takes a founder's product idea and researche
 
 ```bash
 cd LaunchLens
-python -m venv .venv && .venv\Scripts\activate
-pip install -e .
+uv sync
 cp .env.example .env   # fill in ANTHROPIC_API_KEY, SERPAPI_API_KEY, OXYLABS_USERNAME/PASSWORD
-python main.py
+uv run python main.py
 ```
 
 ---
@@ -69,7 +68,7 @@ _TODO: replace with the exact prompts used in your recorded video, if different.
 
 ## 7. Known limitations / what I'd do next
 
-- `thread_id` is generated fresh every process start (`main.py:36`), so memory persists across turns within a session but not across restarts of the CLI — resuming a prior session would need the same `thread_id` persisted and re-supplied.
+- `thread_id` is generated fresh every process start (`main.py:27`), so memory persists across turns within a session but not across restarts of the CLI — resuming a prior session would need the same `thread_id` persisted and re-supplied.
 - `summarize_node` compresses the conversation into a `summary` string once it exceeds 7 messages, but the underlying `messages` list itself is never trimmed — it keeps growing in the checkpointer and gets re-stringified into the summarization prompt on every subsequent trigger. Works correctly, but isn't fully token-bounded on very long sessions.
 - No automated test suite yet; tool error handling is try/except-based and returns slim error dicts rather than crashing, but isn't covered by tests.
 - `verdict_node` re-evaluates the verdict fresh on every turn (including followups) from whatever `agent_node` just produced, rather than re-stating the original verdict — so a followup question can occasionally land on a different Go/No-Go/Niche call than the initial turn for the same underlying data.
