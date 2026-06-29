@@ -1,14 +1,11 @@
 import sys
 import uuid
-from pathlib import Path
 
 from dotenv import load_dotenv
 load_dotenv()  # must be before importing launchlens.graph (nodes construct ChatAnthropic at import time)
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from langchain_core.messages import HumanMessage
 
@@ -25,8 +22,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-WEB_DIR = Path(__file__).parent.parent.parent / "web"
 
 
 class ChatRequest(BaseModel):
@@ -77,12 +72,3 @@ def chat(req: ChatRequest):
         verdict=result.get("verdict"),
         reasoning=result.get("verdict_reasoning"),
     )
-
-
-# Serve the static chat UI at /
-app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
-
-
-@app.get("/")
-def index():
-    return FileResponse(str(WEB_DIR / "index.html"))

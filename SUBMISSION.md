@@ -63,7 +63,7 @@ _TODO: replace with the exact prompts used in your recorded video, if different.
 
 ## 6. Bonus attempted (if any)
 
-**Polished UI/API layer (FastAPI + web UI), per RUBRIC.md's bonus list (+ up to 3).** `src/launchlens/api.py` wraps the same LangGraph `graph` used by the CLI with a `POST /chat` + `GET /health` REST API (no logic duplicated), and `web/index.html` is a responsive single-page chat UI with color-coded Go/No-Go/Niche badges, served by the same FastAPI app. Containerized via `Dockerfile` + `docker-compose.yml`. Verified working end-to-end outside Docker (fresh query, followup reusing the same `thread_id`, chitchat path) — _TODO: confirm Docker container build/run once verified._
+**API layer (FastAPI), per RUBRIC.md's bonus list (+ up to 3).** `src/launchlens/api.py` wraps the same LangGraph `graph` used by the CLI with a `POST /chat` + `GET /health` REST API (no logic duplicated). Verified working end-to-end: fresh query, followup reusing the same `thread_id`, and chitchat routing through the router/`chitchat_node` — all match the CLI's behavior.
 
 ---
 

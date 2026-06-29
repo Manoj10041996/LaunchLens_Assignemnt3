@@ -1,4 +1,4 @@
-# LaunchLens 🔭
+# LaunchLens 
 
 A conversational LangGraph agent for founders. Describe a product idea in plain English, and LaunchLens fuses live **demand** signals (Google Trends/Shopping/News via SerpApi) with live **supply** signals (Amazon search/pricing/product via Oxylabs) to return a **Go / No-Go / Niche** verdict — then keeps chatting with memory of the conversation.
 
@@ -94,21 +94,15 @@ graph TD;
 
 ---
 
-## Bonus: FastAPI backend + web UI
+## Bonus: FastAPI backend
 
-The CLI (`main.py`) is the required interface; this is an additional layer wrapping the *same* `graph` object with a REST API and a browser-based chat UI — no duplicated logic.
+The CLI (`main.py`) is the required interface; [`src/launchlens/api.py`](src/launchlens/api.py) is an additional layer wrapping the *same* `graph` object with a REST API — no duplicated logic.
 
-- **API**: [`src/launchlens/api.py`](src/launchlens/api.py) — `POST /chat` (`{"message": "...", "thread_id": "optional"}` → verdict/analysis/reasoning), `GET /health`. Stateless server-side: each request reads the thread's existing `product_topic` via `graph.get_state()` rather than keeping any in-memory session map, so the checkpointer is the single source of truth.
-- **UI**: [`web/index.html`](web/index.html) — single-page responsive chat interface (no build step), served by the same FastAPI app at `/`. Color-coded Go/No-Go/Niche verdict badges.
+- `POST /chat` (`{"message": "...", "thread_id": "optional"}` → verdict/analysis/reasoning), `GET /health`.
+- Stateless server-side: each request reads the thread's existing `product_topic` via `graph.get_state()` rather than keeping any in-memory session map, so the checkpointer is the single source of truth.
 
 ### Run it
 
 ```bash
-# Option A: Docker
-docker compose up --build
-# → open http://localhost:8000
-
-# Option B: directly
 uv run uvicorn launchlens.api:app --host 0.0.0.0 --port 8000
-# → open http://localhost:8000
 ```
